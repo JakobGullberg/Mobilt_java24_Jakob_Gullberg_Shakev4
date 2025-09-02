@@ -30,7 +30,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     private boolean useAccelerometer = true;
     private boolean shakeDetection = true;
-    private float shakeThreshold = 1.1f; // Grundnivå
+    private float shakeThreshold = 1.2f; // Grundnivå
     private long lastShakeTime = 0; // Cooldown för shake
     private SensorEvent lastAccelerometerEvent = null; // Sparar senaste accelerometer
     private float currentRotation = 0f; // Ackumulerad rotation för bilden
