@@ -29,7 +29,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private SeekBar seekBarSensitivity;
 
     private boolean useAccelerometer = true;
-    private boolean shakeDetection = true;
+    private boolean shakeDetection = false;
     private float shakeThreshold = 1.2f; // Grundnivå
     private long lastShakeTime = 0; // Cooldown för shake
     private SensorEvent lastAccelerometerEvent = null; // Sparar senaste accelerometer
