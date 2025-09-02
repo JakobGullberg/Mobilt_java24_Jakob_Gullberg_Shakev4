@@ -30,7 +30,11 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     private boolean useAccelerometer = true;
     private boolean shakeDetection = true;
-    private float shakeThreshold = 2.0f; // Grundnivå
+    private float shakeThreshold = 1.1f; // Grundnivå
+    private long lastShakeTime = 0; // Cooldown för shake
+    private SensorEvent lastAccelerometerEvent = null; // Sparar senaste accelerometer
+    private float currentRotation = 0f; // Ackumulerad rotation för bilden
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,15 +107,21 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             float z = event.values[2];
             tvAccelerometer.setText("Acc: x=" + x + ", y=" + y + ", z=" + z);
 
+            lastAccelerometerEvent = event; // Spara senaste accelerometerdata
+
+
             // Shake detection
             float acceleration = (float) Math.sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH;
-            if (shakeDetection && acceleration > shakeThreshold) {
+            long now = System.currentTimeMillis(); // tid i ms sedan enheten startade
+            if (shakeDetection && acceleration > shakeThreshold && now - lastShakeTime > 2000) { // 1s cooldown
                 Toast.makeText(this, "SHAKE DETECTED!", Toast.LENGTH_SHORT).show();
                 Log.d("SENSOR", "Shake: " + acceleration);
-                btnToggleSensor.setBackgroundColor(Color.RED); // Ändrar färg på byt sensor knappen till röd
+                btnToggleSensor.setBackgroundColor(Color.RED); // ändra färg
+                lastShakeTime = now; // uppdatera cooldown-tid
             } else {
                 btnToggleSensor.setBackgroundColor(Color.GREEN);
             }
+
         }
 
         if (!useAccelerometer && event.sensor.getType() == Sensor.TYPE_GYROSCOPE) {
@@ -120,9 +130,25 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             float z = event.values[2];
             tvGyro.setText("Gyro: x=" + x + ", y=" + y + ", z=" + z);
 
-            // Rotera bild
-            ivBall.setRotation(ivBall.getRotation() + (x * 10));
+            lastAccelerometerEvent = event; // Spara senaste accelerometer
+
+            // Ackumulera gyroskopets rotation
+            currentRotation += x * 10; // justera multiplikator om det behövs
+
+            if (lastAccelerometerEvent != null) {
+                float ax = lastAccelerometerEvent.values[0];
+                float ay = lastAccelerometerEvent.values[1];
+                float az = lastAccelerometerEvent.values[2];
+
+                // Räknar ut rotation runt X-axeln (roll) i grader
+                float roll = (float) Math.toDegrees(Math.atan2(ay, az));
+
+                // Sätt rotationen på ikonen, inverterad för korrekt orientering
+                ivBall.setRotation(-roll);
+            }
+
         }
+
 
         if (event.sensor.getType() == Sensor.TYPE_LIGHT) {
             float lux = event.values[0];
